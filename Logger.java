@@ -2,29 +2,25 @@ enum LogLevel { TRACE, INFO, WARN, ERROR}
 
 public class Logger {
 
-    private static LogLevel level = LogLevel.INFO;
+    private LogLevel level = LogLevel.INFO;
     private final String name;
     private final Formatter formatter;
-    private final ConsoleSink consoleSink;
+    private final Sink sink;
 
-    public Logger(String name) {
-        this.name = name;
-        this.formatter = new Formatter();
-        this.consoleSink = new ConsoleSink();
-    }
-    public Logger(String name, Formatter formatter, ConsoleSink consoleSink){
+
+    public Logger(String name, Formatter formatter, Sink sink){
         this.name = name;
         this.formatter = formatter;
-        this.consoleSink = consoleSink;
+        this.sink = sink;
     }
 
-    public static void setLevel(LogLevel newLevel) {
+    public void setLevel(LogLevel newLevel) {
         level = newLevel;
     }
 
     public void log(LogLevel msgLevel, String message, Object... args) {
         if (msgLevel.compareTo(level) < 0) return;
-        consoleSink.write(formatter.formatIt(name, msgLevel, formatter.formatItMessage(message, args)));
+        sink.write(formatter.format(name, msgLevel, formatter.formatMessage(message, args)));
     }
 
 

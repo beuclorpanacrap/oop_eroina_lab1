@@ -30,27 +30,7 @@ public class CommandReader {
 
                     switch (parts[0]) {
                         case "MANAGER":
-                            logger.trace("MANAGER command detected");
-
-                            if (parts.length != 2) {
-                                logger.error("Line %: MANAGER requires exactly 1 name", counter);
-                                break;
-                            }
-
-                            boolean exists = false;
-                            for (DisplayManager manager : managers) {
-                                if (manager.getName().equals(parts[1])) {
-                                    exists = true;
-                                    break;
-                                }
-                            }
-
-                            if (!exists) {
-                                DisplayManager manager = new DisplayManager(parts[1], logger);
-                                managers.add(manager);
-                            } else {
-                                logger.error("Line %: Manager % already exists", counter, parts[1]);
-                            }
+                            createManager(parts, counter);
                             break;
 
                         case "DISPLAY":
@@ -196,5 +176,30 @@ public class CommandReader {
         } catch (IOException e) {
             logger.error("Couldn't read file %", filePath);
         }
+    }
+
+    private void createManager(String[] parts, int counter) {
+        logger.trace("MANAGER command detected");
+
+        if (parts.length != 2) {
+            logger.error("Line %: MANAGER requires exactly 1 name", counter);
+            return;
+        }
+
+        boolean exists = false;
+        for (DisplayManager manager : managers) {
+            if (manager.getName().equals(parts[1])) {
+                exists = true;
+                break;
+            }
+        }
+
+        if (!exists) {
+            DisplayManager manager = new DisplayManager(parts[1], logger);
+            managers.add(manager);
+        } else {
+            logger.error("Line %: Manager % already exists", counter, parts[1]);
+        }
+        return;
     }
 }

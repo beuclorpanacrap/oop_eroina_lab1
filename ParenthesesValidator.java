@@ -1,6 +1,6 @@
 public class ParenthesesValidator {
 
-    private final Logger logger = new Logger("Parentheses");
+    private final Logger logger = new Logger ("Parentheses", new PatternFormatter(), new ConsoleSink());
 
     private boolean report(String input, boolean valid){
         logger.info("Validation result: " + valid);

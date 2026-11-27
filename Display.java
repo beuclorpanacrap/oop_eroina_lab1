@@ -77,4 +77,5 @@ public class Display {
     public String getModel() {
         return model;
     }
+    public float getPpi() { return ppi;}
 }

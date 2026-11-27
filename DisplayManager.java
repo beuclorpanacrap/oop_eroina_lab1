@@ -18,6 +18,18 @@ public class DisplayManager {
         } else {
             logger.error("Display % already assigned to manager %", display.getModel(), name);}
     }
+
+    public List<Display> sharperThan(float ppi) {
+      List <Display> sharper = new ArrayList<>();
+      displays.forEach(disp -> {
+                  if (disp.getPpi() >= ppi) {
+                      sharper.add(disp);
+                  }
+              }
+      );
+      return sharper;
+    }
+
     public void assist(){
         if (displays.size() < 2){
             logger.warn("Manager % needs at least 2 displays to compare", name);
@@ -28,6 +40,7 @@ public class DisplayManager {
             Display next = displays.get(i+1);
             System.out.println(current.compareWithMonitor(next));
         }}
+
     public Display buyDisplay(Display display) {
         if (displays.remove(display)) {
             logger.info("Manager % has bought a new display:  %", name, display.getModel());
