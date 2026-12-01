@@ -1,23 +1,36 @@
+
 import java.io.IOException;
+import java.util.List;
 
 public class Main {
    public static void main(String[] args) {
       try {
          Config config = Config.load("logger.properties");
          LoggerFactory factory = new LoggerFactory(config);
-
          Logger logger = factory.createLogger("FactoryTest");
 
-         logger.info("Testing configuration");
-         logger.warn("Testing warning messages");
-         logger.error("Testing error messages");
-         logger.info("Found % items in % boxes", 5, 2);
-         logger.info("User said \"Hello\"");
+         String input = config.getOr("input", "cars.txt");
+
+         CarReader reader;
+
+         if (input.endsWith(".json")) {
+            reader = new JsonCarReader(logger);
+         } else if (input.endsWith(".txt")) {
+            reader = new LinesCarReader(logger);
+         } else {
+            throw new ConfigException("Unsupported file format: " + input);
+         }
+
+         List<Car> cars = reader.readCars(input);
+
+         System.out.println("Valid cars: " + cars.size());
+         System.out.println("Rejected cars: " + reader.getRejectedCount());
 
       } catch (IOException e) {
-         System.err.println("Could not load configuration: " + e.getMessage());
+         System.err.println("File error: " + e.getMessage());
+
       } catch (ConfigException e) {
-         System.err.println("Invalid configuration: " + e.getMessage());
+         System.err.println("Configuration error: " + e.getMessage());
       }
    }
 }
