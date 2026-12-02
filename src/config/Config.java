@@ -24,6 +24,7 @@ public class Config {
             properties.load(file);
         } return new Config(properties);
     }
-
-
+    public java.util.Set<String> keys() {
+        return config.stringPropertyNames();
+    }
 }

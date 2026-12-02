@@ -6,7 +6,9 @@ import config.Config;
 import config.ConfigException;
 import logging.Logger;
 import logging.LoggerFactory;
-
+import station.Stats;
+import station.StationFactory;
+import station.CarStation;
 
 import java.io.IOException;
 import java.util.List;
@@ -34,6 +36,13 @@ public class Main {
 
          System.out.println("Valid cars: " + cars.size());
          System.out.println("Rejected cars: " + reader.getRejectedCount());
+
+         Stats stats = new Stats();
+
+         StationFactory stationFactory =
+                 new StationFactory(config, stats, logger);
+
+         List<CarStation> stations = stationFactory.createStations();
 
       } catch (IOException e) {
          System.err.println("File error: " + e.getMessage());
