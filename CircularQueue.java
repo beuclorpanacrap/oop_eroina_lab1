@@ -21,7 +21,6 @@ public class CircularQueue<T> implements Queue<T> {
     }
 
     @Override
-    @SuppressWarnings("unchecked")
     public T dequeue(){
         if (isEmpty()) {
             return null;
