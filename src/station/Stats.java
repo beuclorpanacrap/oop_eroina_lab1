@@ -6,6 +6,11 @@ import cars.Passengers;
 
 public class Stats {
 
+    private int people = 0;
+    private int robots = 0;
+    private int dining = 0;
+    private int notDining = 0;
+
     private int electric = 0;
     private int gas = 0;
     private int peopleDining = 0;
@@ -22,6 +27,17 @@ public class Stats {
             gas++;
             gasConsumption += car.getConsumption();
         }
+        if (car.getPassengers() == Passengers.PEOPLE) {
+            people++;
+        } else {
+            robots++;
+        }
+
+        if (car.isDining()) {
+            dining++;
+        } else {
+            notDining++;
+        }
     }
     public void recordDinner(Car car){
         if (car.getPassengers() == Passengers.PEOPLE) {
@@ -30,27 +46,40 @@ public class Stats {
             robotDining++;
         }
     }
-    public int getElectric() {
-        return electric;
-    }
 
-    public int getGas() {
-        return gas;
-    }
+    public int getPeople() { return people;}
+    public int getRobots() {return robots;}
 
-    public int getPeopleDining() {
-        return peopleDining;
-    }
+    public int getDining() {return dining;}
 
-    public int getRobotDining() {
-        return robotDining;
-    }
+    public int getNotDining() {return notDining;}
 
-    public int getElectricConsumption() {
-        return electricConsumption;
-    }
+    public void printStats() {
+        System.out.println("ELECTRIC: " + electric);
+        System.out.println("GAS: " + gas);
+        System.out.println("PEOPLE: " + people);
+        System.out.println("ROBOTS: " + robots);
+        System.out.println("DINING: " + dining);
+        System.out.println("NOT_DINING: " + notDining);
 
-    public int getGasConsumption() {
-        return gasConsumption;
+        System.out.println("DINING_BY:");
+        System.out.println("  PEOPLE: " + peopleDining);
+        System.out.println("  ROBOTS: " + robotDining);
+
+        System.out.println("CONSUMPTION:");
+        System.out.println("  ELECTRIC: " + electricConsumption);
+        System.out.println("  GAS: " + gasConsumption);
+    }
+    public String getSummary() {
+        return "ELECTRIC: " + electric
+                + ", GAS: " + gas
+                + ", PEOPLE: " + people
+                + ", ROBOTS: " + robots
+                + ", DINING: " + dining
+                + ", NOT_DINING: " + notDining
+                + ", DINING_BY PEOPLE: " + peopleDining
+                + ", DINING_BY ROBOTS: " + robotDining
+                + ", CONSUMPTION ELECTRIC: " + electricConsumption
+                + ", CONSUMPTION GAS: " + gasConsumption;
     }
 }

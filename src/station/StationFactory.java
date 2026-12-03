@@ -1,7 +1,8 @@
 package station;
 
 import cars.Car;
-import config.*;
+import config.Config;
+import config.ConfigException;
 import logging.Logger;
 import queues.*;
 
@@ -23,47 +24,57 @@ public class StationFactory {
     public List<CarStation> createStations() {
         List<CarStation> stations = new ArrayList<>();
 
-        for (String key : config.keys()) {
-            if (!key.startsWith("station.")) {
-                continue;
-            }
-
-            String name = key.substring("station.".length());
-
-            if (name.isBlank()) {
-                throw new ConfigException("Station name is missing");
-            }
-
-            String[] parts = config.get(key).trim().split("\\s+");
-// get(key) = value
-            if (parts.length != 4) {
-                throw new ConfigException(
-                        "Invalid station configuration: " + key
-                );
-            }
-
-            String fuelType = parts[0];
-            String diningType = parts[1];
-            String queueType = parts[2];
-
-            int capacity;
+        for (String key : config.getStationKeys()) {
             try {
-                capacity = Integer.parseInt(parts[3]);
-            } catch (NumberFormatException e) {
-                throw new ConfigException(
-                        "Invalid capacity for " + name, e
+                String name = key.substring("station.".length());
+
+                if (name.isBlank()) {
+                    throw new ConfigException("Station name is missing");
+                }
+
+                String[] parts = config.get(key).trim().split("\\s+");
+
+                if (parts.length < 3 || parts.length > 4) {
+                    throw new ConfigException(
+                            "Invalid station configuration: " + key
+                    );
+                }
+
+                String fuelType = parts[0];
+                String diningType = parts[1];
+                String queueType = parts[2];
+
+                int capacity = 0;
+
+                if (parts.length == 4) {
+                    try {
+                        capacity = Integer.parseInt(parts[3]);
+                    } catch (NumberFormatException e) {
+                        throw new ConfigException(
+                                "Invalid capacity for " + name, e
+                        );
+                    }
+                }
+
+                Refuelable fuel = createFuel(fuelType);
+                Dineable dining = createDining(diningType);
+                Queue<Car> queue = createQueue(queueType, capacity);
+
+                stations.add(new CarStation(name, queue, fuel, dining, logger));
+
+                logger.info("Created station: " + name + ", fuel: " + fuelType
+                        + ", dining: " + diningType
+                        + ", queue: " + queueType);
+
+            } catch (ConfigException e) {
+                logger.error(
+                        "Invalid station " + key + ": " + e.getMessage()
                 );
             }
-
-            Refuelable fuel = createFuel(fuelType);
-            Dineable dining = createDining(diningType);
-            Queue<Car> queue = createQueue(queueType, capacity);
-
-            stations.add(new CarStation(name, queue, fuel, dining));
         }
 
         if (stations.isEmpty()) {
-            throw new ConfigException("No stations configured");
+            throw new ConfigException("No valid stations configured");
         }
 
         return stations;
@@ -91,8 +102,8 @@ public class StationFactory {
     }
 
     private Queue<Car> createQueue(String type, int capacity) {
-
-        if (capacity < 0 || (type.equals("circular") && capacity <= 0)) {
+        if (capacity < 0 ||
+                (type.equals("circular") && capacity <= 0)) {
             throw new ConfigException("Invalid queue capacity");
         }
 
@@ -100,7 +111,9 @@ public class StationFactory {
             case "circular" -> new CircularQueue<>(capacity);
             case "linked" -> new LinkedQueue<>();
             case "array" -> new ArrayQueue<>();
-            default -> throw new ConfigException("Unknown queue type: " + type);
+            default -> throw new ConfigException(
+                    "Unknown queue type: " + type
+            );
         };
     }
 }

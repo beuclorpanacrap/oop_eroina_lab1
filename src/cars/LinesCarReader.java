@@ -27,6 +27,7 @@ public class LinesCarReader implements CarReader {
             try {
                 Car car = parseCar(line);
                 cars.add(car);
+                logger.trace("Read car " + car.getId());
 
             } catch (InvalidCarException e) {
                 rejectedCount++;

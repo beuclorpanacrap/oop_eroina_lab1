@@ -30,6 +30,7 @@ public class JsonCarReader implements CarReader {
             try {
                 Car car = parseCar(entry);
                 cars.add(car);
+                logger.trace("Read car " + car.getId());
 
             } catch (InvalidCarException e) {
                 rejectedCount++;
